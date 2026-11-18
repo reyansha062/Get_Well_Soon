@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get Well Soon, Mausa Ji</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            parchment: '#f7efe5',
+            creamCard: '#fffcf7',
+            sageInk: '#2f3a32',
+            goldAccent: '#c89b3c',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f7efe5;
+      color: #2f3a32;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(200, 155, 60, 0.12), transparent 35%),
+        radial-gradient(circle at 88% 82%, rgba(107, 142, 120, 0.14), transparent 38%);
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .paper-texture {
+      background-color: #fffcf7;
+      background-image:
+        radial-gradient(rgba(180, 145, 95, 0.08) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(248, 238, 224, 0.72) 100%);
+      background-size: 18px 18px, 100% 100%;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes riseSteam {
+      0% { transform: translateY(4px) scale(0.95); opacity: 0.25; }
+      50% { transform: translateY(-4px) scale(1.03); opacity: 0.8; }
+      100% { transform: translateY(-10px) scale(0.96); opacity: 0.2; }
+    }
+
+    @keyframes floatUpBlessing {
+      0% { transform: translateY(0) scale(0.75); opacity: 0; }
+      18% { opacity: 1; }
+      100% { transform: translateY(-95px) scale(1.1); opacity: 0; }
+    }
+
+    .animate-sunbeams {
+      transform-origin: 150px 115px;
+      animation: slowSpin 38s linear infinite;
+    }
+
+    .animate-float {
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .steam-1 { animation: riseSteam 3.2s ease-in-out infinite; }
+    .steam-2 { animation: riseSteam 3.2s ease-in-out 0.9s infinite; }
+    .steam-3 { animation: riseSteam 3.2s ease-in-out 1.8s infinite; }
+
+    .floating-blessing {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUpBlessing 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Mobile-First Card Wrapper (< 768px) */
+    .card-stage {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .card-cover {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .card-inside {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-stage.is-open .card-cover {
+      display: none;
+    }
+
+    .card-stage.is-open .card-inside {
+      display: grid;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Desktop Two-Page Book Spread (>= 768px) */
+    @media (min-width: 768px) {
+      .card-stage {
+        max-width: 460px;
+        perspective: 2200px;
+        transition: max-width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .card-stage.is-open {
+        max-width: 900px;
+      }
+
+      .book-hinge {
+        box-shadow: inset 12px 0 22px -12px rgba(92, 69, 48, 0.14);
+      }
+    }
+
+    @media print {
+      body {
+        background: #fffcf7 !important;
+      }
+      #ambient-canvas,
+      #top-toolbar,
+      #hug-action-wrap,
+      #personalize-link,
+      #inline-editor {
+        display: none !important;
+      }
+      .card-stage {
+        max-width: 900px !important;
+      }
+      .card-cover {
+        display: none !important;
+      }
+      .card-inside {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        opacity: 1 !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between font-sans selection:bg-amber-200/60 selection:text-stone-900">
+
+  <!-- Ambient Floating Petals & Warm Sparkles Canvas -->
+  <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-sageInk text-creamCard text-xs sm:text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Notification
+  </div>
+
+  <!-- Top Floating Action Toolbar -->
+  <header id="top-toolbar" class="relative z-20 w-full max-w-4xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+    <div class="bg-creamCard/90 backdrop-blur-md border border-amber-900/15 rounded-2xl px-3 py-2.5 sm:px-5 sm:py-3 shadow-sm flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-goldAccent shrink-0"></span>
+        <span class="font-serif font-semibold text-base sm:text-lg text-sageInk truncate">For Mausa Ji</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button
+          id="btn-toggle-card"
+          type="button"
+          onclick="toggleCardState()"
+          class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl bg-sageInk hover:bg-emerald-950 text-creamCard text-xs sm:text-sm font-medium transition shadow-sm flex items-center gap-1.5"
+        >
+          <span id="toggle-card-icon">💌</span>
+          <span id="toggle-card-label">Open Card</span>
+        </button>
+
+        <button
+          id="btn-edit-message"
+          type="button"
+          onclick="toggleEditMode()"
+          class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 text-amber-950 border border-amber-900/15 text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
+        >
+          <span>✍️</span>
+          <span id="edit-btn-label">Edit Message</span>
+        </button>
+
+        <button
+          id="btn-save-pdf"
+          type="button"
+          onclick="downloadCardPdf()"
+          class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl bg-white hover:bg-amber-50 text-sageInk border border-amber-900/20 text-xs sm:text-sm font-medium transition shadow-sm flex items-center gap-1.5"
+        >
+          <span>📄</span>
+          <span>Save PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Greeting Card Stage -->
+  <main class="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-6 py-5 sm:py-8">
+    <div id="card-stage" class="card-stage">
+
+      <!-- CLOSED FRONT COVER -->
+      <section
+        id="card-cover"
+        onclick="openCard()"
+        role="button"
+        tabindex="0"
+        onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault(); openCard();}"
+        aria-label="Front cover of Get Well Soon card for Mausa Ji. Tap to open."
+        class="card-cover paper-texture rounded-3xl border border-amber-900/15 shadow-[0_22px_50px_-14px_rgba(92,69,48,0.22)] p-6 sm:p-10 text-center cursor-pointer select-none relative overflow-hidden group"
+      >
+        <!-- Decorative Inner Gold Frame -->
+        <div class="border border-amber-700/20 rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-between min-h-[460px] sm:min-h-[520px] relative">
+          
+          <!-- Top Recipient Badge -->
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/80 border border-amber-700/20 text-amber-900 text-xs sm:text-sm font-medium tracking-wide">
+            <span>🌿</span>
+            <span>For Dearest <strong id="cover-recipient-name">Mausa Ji</strong></span>
+            <span>🌿</span>
+          </div>
+
+          <!-- Center Botanical Watercolor Garland & Golden Sunbeams -->
+          <div class="my-4 w-56 sm:w-64 animate-float">
+            <svg viewBox="0 0 300 230" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+              <!-- Soft Sun Halo -->
+              <circle cx="150" cy="115" r="76" fill="#fef3c7" opacity="0.7" />
+              <!-- Rotating Golden Sunbeams -->
+              <g class="animate-sunbeams" stroke="#d4a359" stroke-width="1.5" stroke-linecap="round" opacity="0.55">
+                <line x1="150" y1="22" x2="150" y2="36" />
+                <line x1="150" y1="194" x2="150" y2="208" />
+                <line x1="57" y1="115" x2="71" y2="115" />
+                <line x1="229" y1="115" x2="243" y2="115" />
+                <line x1="84" y1="49" x2="94" y2="59" />
+                <line x1="206" y1="171" x2="216" y2="181" />
+                <line x1="216" y1="49" x2="206" y2="59" />
+                <line x1="94" y1="171" x2="84" y2="181" />
+              </g>
+
+              <!-- Botanical Garland Arcs -->
+              <path d="M68 145 C85 68, 215 68, 232 145" stroke="#6b8e78" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M84 168 C115 194, 185 194, 216 168" stroke="#8ab098" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Eucalyptus Leaves -->
+              <ellipse cx="86" cy="112" rx="16" ry="7" transform="rotate(-48 86 112)" fill="#7da38b" />
+              <ellipse cx="114" cy="86" rx="16" ry="7" transform="rotate(-22 114 86)" fill="#6b8e78" />
+              <ellipse cx="150" cy="78" rx="17" ry="7" fill="#8ab098" />
+              <ellipse cx="186" cy="86" rx="16" ry="7" transform="rotate(22 186 86)" fill="#6b8e78" />
+              <ellipse cx="214" cy="112" rx="16" ry="7" transform="rotate(48 214 112)" fill="#7da38b" />
+
+              <!-- Peach & Coral Blossoms -->
+              <circle cx="96" cy="134" r="13" fill="#f4a28c" />
+              <circle cx="96" cy="134" r="5" fill="#fde047" />
+              <circle cx="150" cy="122" r="18" fill="#f7b7a3" />
+              <circle cx="150" cy="122" r="7" fill="#facc15" />
+              <circle cx="204" cy="134" r="13" fill="#f4a28c" />
+              <circle cx="204" cy="134" r="5" fill="#fde047" />
+
+              <!-- Bottom Gold Heart Accent -->
+              <path d="M150 176 C150 176, 137 166, 137 158 C137 153, 141 150, 145 150 C148 150, 150 152, 150 154 C150 152, 152 150, 155 150 C159 150, 163 153, 163 158 C163 166, 150 176, 150 176 Z" fill="#d97757" />
+            </svg>
+          </div>
+
+          <!-- Display Greeting Title -->
+          <div class="space-y-2">
+            <p class="uppercase tracking-[0.24em] text-[11px] sm:text-xs font-semibold text-emerald-800/80">
+              Sending Warmest Wishes &amp; Prayers
+            </p>
+            <h1 class="font-display font-bold text-4xl sm:text-5xl text-sageInk leading-tight">
+              Get Well Soon
+            </h1>
+          </div>
+
+          <!-- Tap to Open Prompt -->
+          <div class="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-amber-900/15 text-xs sm:text-sm text-stone-600 group-hover:bg-amber-50 group-hover:text-amber-950 transition">
+            <span>Tap to open your card</span>
+            <span class="transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPENED TWO-PAGE INSIDE SPREAD -->
+      <section
+        id="card-inside"
+        class="card-inside paper-texture rounded-3xl border border-amber-900/15 shadow-[0_24px_56px_-14px_rgba(92,69,48,0.22)] grid-cols-1 md:grid-cols-2 overflow-hidden"
+      >
+        <!-- TOP / LEFT INSIDE PAGE: Botanical Teacup Illustration & Warm Hug Button -->
+        <div class="p-6 sm:p-9 flex flex-col items-center justify-between text-center border-b md:border-b-0 md:border-r border-amber-900/15 relative">
+          <!-- Header (No Date) -->
+          <div class="w-full flex items-center justify-between text-[11px] sm:text-xs font-semibold tracking-[0.18em] text-stone-400 uppercase">
+            <span>HEALING VIBES</span>
+            <span class="text-sm">🌿</span>
+          </div>
+
+          <!-- Custom SVG Steaming Herbal Teacup & Floral Wreath -->
+          <div class="my-5 w-52 sm:w-60">
+            <svg id="teacup-wreath-svg" viewBox="0 0 260 230" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+              <circle cx="130" cy="112" r="82" fill="#fef3c7" opacity="0.65" />
+              <circle cx="130" cy="112" r="64" stroke="#d4a359" stroke-width="1" stroke-dasharray="4 4" opacity="0.6" />
+
+              <!-- Left Wreath Branch -->
+              <path d="M130 185 C75 180, 48 135, 62 82" stroke="#6b8e78" stroke-width="2.5" stroke-linecap="round" />
+              <ellipse cx="64" cy="138" rx="16" ry="7" transform="rotate(-35 64 138)" fill="#8ab098" />
+              <ellipse cx="58" cy="106" rx="15" ry="6.5" transform="rotate(-12 58 106)" fill="#6b8e78" />
+              <ellipse cx="86" cy="166" rx="16" ry="7" transform="rotate(-55 86 166)" fill="#7da38b" />
+
+              <!-- Right Wreath Branch -->
+              <path d="M130 185 C185 180, 212 135, 198 82" stroke="#6b8e78" stroke-width="2.5" stroke-linecap="round" />
+              <ellipse cx="196" cy="138" rx="16" ry="7" transform="rotate(35 196 138)" fill="#8ab098" />
+              <ellipse cx="202" cy="106" rx="15" ry="6.5" transform="rotate(12 202 106)" fill="#6b8e78" />
+              <ellipse cx="174" cy="166" rx="16" ry="7" transform="rotate(55 174 166)" fill="#7da38b" />
+
+              <!-- Ceramic Herbal Teacup & Saucer -->
+              <path d="M94 114 H166 V132 C166 152, 150 164, 130 164 C110 164, 94 152, 94 132 Z" fill="#ffffff" stroke="#c8b6a6" stroke-width="2" />
+              <path d="M166 120 C180 120, 180 144, 164 144" stroke="#c8b6a6" stroke-width="3" stroke-linecap="round" fill="none" />
+              <ellipse cx="130" cy="167" rx="46" ry="6" fill="#e6d7c8" />
+
+              <!-- Animated Steam Wisps -->
+              <path class="steam-1" d="M116 102 Q111 90 117 80" stroke="#d97757" stroke-width="2" stroke-linecap="round" />
+              <path class="steam-2" d="M130 98 Q135 84 129 72" stroke="#d97757" stroke-width="2" stroke-linecap="round" />
+              <path class="steam-3" d="M144 102 Q149 90 143 80" stroke="#d97757" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Wreath Blossoms -->
+              <circle cx="62" cy="82" r="11" fill="#f4a28c" />
+              <circle cx="62" cy="82" r="4.5" fill="#fde047" />
+              <circle cx="198" cy="82" r="11" fill="#f4a28c" />
+              <circle cx="198" cy="82" r="4.5" fill="#fde047" />
+              <circle cx="130" cy="185" r="9" fill="#f7c5b8" />
+              <circle cx="130" cy="185" r="4" fill="#d97757" />
+            </svg>
+          </div>
+
+          <!-- Healing Quote -->
+          <blockquote class="font-serif italic text-lg sm:text-xl text-stone-600 leading-relaxed max-w-xs">
+            “Rest gently, breathe deeply, and let every new sunrise bring you renewed strength.”
+          </blockquote>
+
+          <!-- Interactive Warm Hug & Prayers Button -->
+          <div id="hug-action-wrap" class="mt-6 w-full flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onclick="sendWarmHug(event)"
+              class="min-h-[44px] px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-amber-900/15 transition flex items-center gap-2"
+            >
+              <span>💛</span>
+              <span>Send Warm Hug &amp; Prayers</span>
+              <span id="hug-counter" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">1</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BOTTOM / RIGHT INSIDE PAGE: Heartfelt Personal Message & Inline Editor -->
+        <div class="book-hinge p-6 sm:p-9 flex flex-col justify-between relative">
+          <!-- Header (No Date, with Subtle Personalize Trigger) -->
+          <div class="flex items-center justify-between border-b border-amber-900/15 pb-3">
+            <span class="text-[11px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] text-emerald-800/85 font-semibold">
+              WITH LOVE &amp; RESPECT
+            </span>
+            <button
+              id="personalize-link"
+              type="button"
+              onclick="toggleEditMode()"
+              class="text-xs font-medium text-amber-800 hover:text-amber-950 underline decoration-amber-400 underline-offset-4 transition"
+            >
+              Personalize
+            </button>
+          </div>
+
+          <!-- VIEW MODE: Formatted Personal Letter -->
+          <div id="letter-view" class="my-auto py-5 space-y-4">
+            <h2 class="font-serif font-semibold text-2xl sm:text-3xl text-stone-800">
+              Dear <span id="display-recipient" class="text-amber-800">Mausa Ji</span>,
+            </h2>
+
+            <p id="display-body" class="font-serif text-lg sm:text-[21px] leading-relaxed text-stone-700 whitespace-pre-line">
+              Sending you our warmest hugs, heartfelt prayers, and healing wishes as you recover. Take all the time you need to rest and regain your strength—your health and well-being mean the world to all of us.
+
+              May each day bring you greater comfort, peace, and steady recovery. We are always right here beside you.
+            </p>
+
+            <div class="pt-2">
+              <p class="font-serif italic text-base sm:text-lg text-stone-600">With love &amp; prayers,</p>
+              <p id="display-sender" class="font-display font-semibold text-xl sm:text-2xl text-emerald-950 mt-0.5">
+                Your Family
+              </p>
+            </div>
+          </div>
+
+          <!-- EDIT MODE: Inline Customizer (Hidden by Default) -->
+          <div id="inline-editor" class="hidden my-auto py-4 space-y-3.5">
+            <div>
+              <label for="input-recipient" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1">
+                Recipient Name
+              </label>
+              <input
+                id="input-recipient"
+                type="text"
+                value="Mausa Ji"
+                oninput="syncLivePreview()"
+                class="w-full rounded-xl bg-white border border-amber-900/20 focus:border-amber-600 px-3.5 py-2 text-sm text-stone-800 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                Quick Mausa Ji Presets
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyPreset('warm')" class="px-2.5 py-1.5 rounded-lg bg-amber-100/80 hover:bg-amber-200/80 text-amber-950 text-xs font-medium transition">
+                  Warm &amp; Respectful
+                </button>
+                <button type="button" onclick="applyPreset('gentle')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-950 text-xs font-medium transition">
+                  Gentle &amp; Caring
+                </button>
+                <button type="button" onclick="applyPreset('cheerful')" class="px-2.5 py-1.5 rounded-lg bg-orange-100/80 hover:bg-orange-200/80 text-orange-950 text-xs font-medium transition">
+                  Cheerful &amp; Uplifting
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="input-body" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1">
+                Personal Message
+              </label>
+              <textarea
+                id="input-body"
+                rows="4"
+                oninput="syncLivePreview()"
+                class="w-full rounded-xl bg-white border border-amber-900/20 focus:border-amber-600 px-3.5 py-2 text-sm text-stone-800 focus:outline-none resize-none"
+              >Sending you our warmest hugs, heartfelt prayers, and healing wishes as you recover. Take all the time you need to rest and regain your strength—your health and well-being mean the world to all of us.
+
+May each day bring you greater comfort, peace, and steady recovery. We are always right here beside you.</textarea>
+            </div>
+
+            <div class="flex items-end gap-2.5">
+              <div class="flex-1">
+                <label for="input-sender" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1">
+                  Signed By
+                </label>
+                <input
+                  id="input-sender"
+                  type="text"
+                  value="Your Family"
+                  oninput="syncLivePreview()"
+                  class="w-full rounded-xl bg-white border border-amber-900/20 focus:border-amber-600 px-3.5 py-2 text-sm text-stone-800 focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onclick="toggleEditMode(false)"
+                class="min-h-[40px] px-4 py-2 rounded-xl bg-sageInk hover:bg-emerald-950 text-creamCard text-xs sm:text-sm font-medium transition shrink-0"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+
+          <!-- Footer Note (No Date) -->
+          <div class="pt-3 border-t border-amber-900/15 flex items-center justify-between text-xs text-stone-400">
+            <span class="font-serif italic">Wishing you a speedy recovery, <span id="footer-recipient">Mausa Ji</span></span>
+            <span>✨</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & MAUSA JI MESSAGE PRESETS
+    // =========================================================================
+    let isCardOpen = false;
+    let isEditMode = false;
+    let hugCount = 1;
+
+    const MESSAGE_PRESETS = {
+      warm: "Sending you our warmest hugs, heartfelt prayers, and healing wishes as you recover. Take all the time you need to rest and regain your strength—your health and well-being mean the world to all of us.\n\nMay each day bring you greater comfort, peace, and steady recovery. We are always right here beside you.",
+      gentle: "Thinking of you constantly and praying for your gentle, peaceful recovery, Mausa Ji. Please focus completely on resting and taking care of yourself—don't worry about a single thing.\n\nWe are sending you strength, warmth, and all our love every single day.",
+      cheerful: "Wishing you a super speedy recovery, Mausa Ji! We miss your warm smile, wisdom, and energy around the family, and we can't wait to see you back on your feet feeling 100%.\n\nRest up, stay positive, and know how deeply loved you are!"
+    };
+
+    // =========================================================================
+    // 2. CARD OPEN / CLOSE & INLINE EDITOR CONTROLS
+    // =========================================================================
+    function openCard() {
+      if (isCardOpen) return;
+      isCardOpen = true;
+      document.getElementById('card-stage').classList.add('is-open');
+      document.getElementById('toggle-card-icon').textContent = '📖';
+      document.getElementById('toggle-card-label').textContent = 'Close Card';
+    }
+
+    function closeCard() {
+      if (!isCardOpen) return;
+      if (isEditMode) toggleEditMode(false);
+      isCardOpen = false;
+      document.getElementById('card-stage').classList.remove('is-open');
+      document.getElementById('toggle-card-icon').textContent = '💌';
+      document.getElementById('toggle-card-label').textContent = 'Open Card';
+    }
+
+    function toggleCardState() {
+      if (isCardOpen) {
+        closeCard();
+      } else {
+        openCard();
+      }
+    }
+
+    function toggleEditMode(forceState) {
+      if (!isCardOpen) openCard();
+      isEditMode = typeof forceState === 'boolean' ? forceState : !isEditMode;
+
+      const letterView = document.getElementById('letter-view');
+      const inlineEditor = document.getElementById('inline-editor');
+      const editBtnLabel = document.getElementById('edit-btn-label');
+
+      if (isEditMode) {
+        letterView.classList.add('hidden');
+        inlineEditor.classList.remove('hidden');
+        editBtnLabel.textContent = 'Done Editing';
+      } else {
+        syncLivePreview();
+        inlineEditor.classList.add('hidden');
+        letterView.classList.remove('hidden');
+        editBtnLabel.textContent = 'Edit Message';
+      }
+    }
+
+    function syncLivePreview() {
+      const recipient = document.getElementById('input-recipient').value.trim() || 'Mausa Ji';
+      const sender = document.getElementById('input-sender').value.trim() || 'Your Family';
+      const body = document.getElementById('input-body').value.trim() || MESSAGE_PRESETS.warm;
+
+      document.getElementById('cover-recipient-name').textContent = recipient;
+      document.getElementById('display-recipient').textContent = recipient;
+      document.getElementById('footer-recipient').textContent = recipient;
+      document.getElementById('display-sender').textContent = sender;
+      document.getElementById('display-body').textContent = body;
+    }
+
+    function applyPreset(key) {
+      const chosen = MESSAGE_PRESETS[key];
+      if (!chosen) return;
+      document.getElementById('input-body').value = chosen;
+      syncLivePreview();
+      showToast('Preset message applied');
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE WARM HUG & PRAYERS PARTICLE BURST
+    // =========================================================================
+    function sendWarmHug(event) {
+      hugCount += 1;
+      document.getElementById('hug-counter').textContent = String(hugCount);
+
+      const icons = ['💛', '🌿', '🙏', '✨', '🌸'];
+      const rect = event.currentTarget.getBoundingClientRect();
+      const baseX = rect.left + rect.width / 2;
+      const baseY = rect.top;
+
+      for (let i = 0; i < 6; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'floating-blessing text-lg sm:text-xl';
+        particle.textContent = icons[i % icons.length];
+        const offsetX = (Math.random() - 0.5) * 110;
+        particle.style.left = `${baseX + offsetX}px`;
+        particle.style.top = `${baseY - 8}px`;
+        particle.style.animationDelay = `${i * 0.08}s`;
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 1700);
+      }
+
+      showToast('Warm hug & prayers sent to Mausa Ji 💛');
+    }
+
+    // =========================================================================
+    // 4. TOAST NOTIFICATION BANNER
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      banner.textContent = msg;
+      banner.classList.remove('opacity-0');
+      banner.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100');
+        banner.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 5. DIRECT HIGH-RESOLUTION PDF EXPORT (Same Card Spread, No Personalize)
+    // =========================================================================
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function rasterizeTeacupSvgToPng() {
+      return new Promise((resolve) => {
+        const sourceSvg = document.getElementById('teacup-wreath-svg');
+        if (!sourceSvg) {
+          resolve('');
+          return;
+        }
+
+        const clonedSvg = sourceSvg.cloneNode(true);
+        clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        clonedSvg.setAttribute('width', '210');
+        clonedSvg.setAttribute('height', '210');
+        clonedSvg.removeAttribute('class');
+
+        const svgMarkup = new XMLSerializer().serializeToString(clonedSvg);
+        const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = 3;
+            const canvas = document.createElement('canvas');
+            canvas.width = 210 * scale;
+            canvas.height = 210 * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, 210, 210);
+            const pngDataUrl = canvas.toDataURL('image/png');
+            URL.revokeObjectURL(blobUrl);
+            resolve(pngDataUrl);
+          } catch (e) {
+            URL.revokeObjectURL(blobUrl);
+            resolve('');
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(blobUrl);
+          resolve('');
+        };
+        img.src = blobUrl;
+      });
+    }
+
+    function buildCleanPdfNode(illustrationPngUrl) {
+      const recipient = document.getElementById('input-recipient').value.trim() || 'Mausa Ji';
+      const sender = document.getElementById('input-sender').value.trim() || 'Your Family';
+      const body = document.getElementById('input-body').value.trim() || MESSAGE_PRESETS.warm;
+
+      const illustrationHtml = illustrationPngUrl
+        ? '<img src="' + illustrationPngUrl + '" width="210" height="210" alt="Botanical Teacup Wreath" style="width:210px;height:210px;object-fit:contain;display:block;margin:0 auto;" />'
+        : '<div style="width:210px;height:210px;display:flex;align-items:center;justify-content:center;font-size:64px;">🍵🌿</div>';
+
+      const container = document.createElement('div');
+      container.style.width = '880px';
+      container.style.padding = '16px';
+      container.style.backgroundColor = '#f7efe5';
+      container.style.fontFamily = '"Cormorant Garamond", Georgia, serif';
+      container.style.color = '#2f3a32';
+      container.style.boxSizing = 'border-box';
+
+      container.innerHTML = [
+        '<div style="background-color:#fffcf7;background-image:radial-gradient(rgba(180,145,95,0.08) 1px,transparent 0),linear-gradient(135deg,rgba(255,255,255,0.85) 0%,rgba(248,238,224,0.72) 100%);background-size:18px 18px,100% 100%;border:1px solid rgba(120,53,15,0.16);border-radius:24px;display:grid;grid-template-columns:1fr 1fr;min-height:530px;overflow:hidden;box-shadow:0 18px 40px -12px rgba(92,69,48,0.18);">',
+          '<!-- Left Page: Matching Botanical Teacup Spread -->',
+          '<div style="padding:36px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;border-right:1px solid rgba(120,53,15,0.14);">',
+            '<div style="width:100%;display:flex;align-items:center;justify-content:space-between;font-family:\'Plus Jakarta Sans\',sans-serif;font-size:11px;font-weight:600;color:#a8a29e;letter-spacing:0.18em;text-transform:uppercase;">',
+              '<span>HEALING VIBES</span>',
+              '<span style="font-size:14px;">🌿</span>',
+            '</div>',
+            '<div style="margin:18px auto;width:210px;height:210px;display:flex;align-items:center;justify-content:center;">',
+              illustrationHtml,
+            '</div>',
+            '<div style="max-width:290px;font-style:italic;font-size:19px;color:#57534e;line-height:1.45;">',
+              '“Rest gently, breathe deeply, and let every new sunrise bring you renewed strength.”',
+            '</div>',
+          '</div>',
+          '<!-- Right Page: Matching Letter Spread (Without Personalize or Date) -->',
+          '<div style="padding:36px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 12px 0 22px -12px rgba(92,69,48,0.14);">',
+            '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(120,53,15,0.14);padding-bottom:12px;">',
+              '<span style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(6,95,70,0.85);font-weight:600;">WITH LOVE &amp; RESPECT</span>',
+            '</div>',
+            '<div style="margin:auto 0;padding:18px 0;">',
+              '<div style="font-size:30px;font-weight:600;color:#292524;margin-bottom:16px;">',
+                'Dear <span style="color:#92400e;">' + escapeHtml(recipient) + '</span>,',
+              '</div>',
+              '<div style="font-size:20px;line-height:1.62;color:#44403c;white-space:pre-line;">' + escapeHtml(body) + '</div>',
+              '<div style="padding-top:18px;">',
+                '<div style="font-style:italic;font-size:17px;color:#57534e;">With love &amp; prayers,</div>',
+                '<div style="font-family:\'Playfair Display\',Georgia,serif;font-size:24px;font-weight:600;color:#064e3b;margin-top:2px;">' + escapeHtml(sender) + '</div>',
+              '</div>',
+            '</div>',
+            '<div style="padding-top:12px;border-top:1px solid rgba(120,53,15,0.14);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#a8a29e;">',
+              '<span style="font-style:italic;">Wishing you a speedy recovery, ' + escapeHtml(recipient) + '</span>',
+              '<span>✨</span>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      return container;
+    }
+
+    async function downloadCardPdf() {
+      if (isEditMode) {
+        toggleEditMode(false);
+      }
+      if (!isCardOpen) {
+        openCard();
+      }
+
+      if (typeof window.html2pdf === 'undefined') {
+        showToast('Opening print dialog...');
+        window.print();
+        return;
+      }
+
+      showToast('Generating PDF...');
+
+      const illustrationPngUrl = await rasterizeTeacupSvgToPng();
+      const pdfNode = buildCleanPdfNode(illustrationPngUrl);
+      const offscreenHost = document.createElement('div');
+      offscreenHost.style.position = 'fixed';
+      offscreenHost.style.left = '-9999px';
+      offscreenHost.style.top = '0';
+      offscreenHost.appendChild(pdfNode);
+      document.body.appendChild(offscreenHost);
+
+      const recipientSlug = (document.getElementById('input-recipient').value.trim() || 'Mausa_Ji')
+        .replace(/[^a-zA-Z0-9]+/g, '_');
+
+      const options = {
+        margin: 8,
+        filename: 'Get_Well_Soon_' + recipientSlug + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#f7efe5' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      };
+
+      try {
+        await window.html2pdf().set(options).from(pdfNode).save();
+        showToast('PDF Downloaded! 📄');
+      } catch (err) {
+        showToast('Fallback to print view...');
+        window.print();
+      } finally {
+        offscreenHost.remove();
+      }
+    }
+
+    // =========================================================================
+    // 6. AMBIENT FLOATING PETALS & WARM SPARKLES CANVAS
+    // =========================================================================
+    function initAmbientCanvas() {
+      const canvas = document.getElementById('ambient-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 24 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 2.5 + Math.random() * 4.5,
+        vx: -0.3 + Math.random() * 0.6,
+        vy: 0.25 + Math.random() * 0.55,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        isGold: Math.random() > 0.55
+      }));
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          p.x += p.vx + Math.sin(p.angle) * 0.25;
+          p.y += p.vy;
+          p.angle += p.spin;
+
+          if (p.y > height + 12) {
+            p.y = -12;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 12) p.x = -12;
+          if (p.x < -12) p.x = width + 12;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.beginPath();
+          if (p.isGold) {
+            ctx.fillStyle = 'rgba(212, 163, 89, 0.28)';
+            ctx.arc(0, 0, p.r * 0.65, 0, Math.PI * 2);
+          } else {
+            ctx.fillStyle = 'rgba(244, 162, 140, 0.26)';
+            ctx.ellipse(0, 0, p.r * 1.35, p.r * 0.7, 0, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.restore();
+        }
+        requestAnimationFrame(render);
+      }
+
+      render();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncLivePreview();
+      initAmbientCanvas();
+    });
+  </script>
+</body>
+</html>
